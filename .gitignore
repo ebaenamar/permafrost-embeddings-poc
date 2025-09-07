@@ -51,3 +51,11 @@ Thumbs.db
 # Temporary files
 *.tmp
 *.temp
+
+# Google Cloud credentials and keys
+*.json
+*key*.json
+*credential*.json
+*secret*.json
+service-account*.json
+gee-*.json

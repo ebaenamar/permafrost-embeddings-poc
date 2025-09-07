@@ -170,46 +170,40 @@ class PermafrostEmbeddingAnalyzer:
             'combined_scores': combined_score
         }
     
-    def perform_clustering(self, n_clusters=6, method='kmeans'):
+    def perform_clustering(self, n_clusters=5, method='kmeans'):
         """
-        Perform clustering analysis on embedding data
+        Perform clustering analysis on the embedding data
         """
         if self.scaled_data is None:
             self.preprocess_data()
         
         if method == 'kmeans':
             clusterer = KMeans(n_clusters=n_clusters, random_state=42, n_init=10)
-        elif method == 'dbscan':
-            clusterer = DBSCAN(eps=0.5, min_samples=10)
-        elif method == 'agglomerative':
-            clusterer = AgglomerativeClustering(n_clusters=n_clusters)
-        
-        self.cluster_labels = clusterer.fit_predict(self.scaled_data)
-        
-        if hasattr(clusterer, 'cluster_centers_'):
+            self.cluster_labels = clusterer.fit_predict(self.scaled_data)
             self.cluster_centers = clusterer.cluster_centers_
+            self.clusterer = clusterer  # Store for stability analysis
         
         # Calculate cluster statistics
-        unique_labels = np.unique(self.cluster_labels)
         cluster_stats = {}
-        
-        for label in unique_labels:
-            if label == -1:  # Noise points in DBSCAN
-                continue
-            mask = self.cluster_labels == label
+        for i in range(n_clusters):
+            mask = self.cluster_labels == i
+            cluster_size = np.sum(mask)
             cluster_data = self.scaled_data[mask]
             
-            cluster_stats[f'Cluster_{label}'] = {
-                'size': np.sum(mask),
-                'percentage': np.sum(mask) / len(self.cluster_labels) * 100,
-                'mean_embedding': np.mean(cluster_data, axis=0),
-                'std_embedding': np.std(cluster_data, axis=0),
+            cluster_stats[f'Cluster_{i}'] = {
+                'size': cluster_size,
+                'percentage': (cluster_size / len(self.cluster_labels)) * 100,
+                'center': self.cluster_centers[i] if hasattr(self, 'cluster_centers') else None,
+                'mean_embedding': np.mean(cluster_data, axis=0) if len(cluster_data) > 0 else None,
+                'std_embedding': np.std(cluster_data, axis=0) if len(cluster_data) > 0 else None,
                 'compactness': np.mean(np.linalg.norm(
                     cluster_data - np.mean(cluster_data, axis=0), axis=1
-                ))
+                )) if len(cluster_data) > 0 else 0
             }
         
         return cluster_stats
+    
+    
     
     def dimensionality_reduction(self, method='both'):
         """
@@ -351,42 +345,6 @@ class PermafrostEmbeddingAnalyzer:
         
         return fig
     
-    def analyze_temporal_changes(self, embedding_data_t1, embedding_data_t2, threshold=0.3):
-        """
-        Analyze temporal changes between two time periods
-        """
-        # Calculate embedding distances
-        distances = np.linalg.norm(embedding_data_t1 - embedding_data_t2, axis=1)
-        
-        # Identify significant changes
-        change_mask = distances > threshold
-        
-        # Cluster analysis for each time period
-        analyzer_t1 = PermafrostEmbeddingAnalyzer(embedding_data_t1)
-        analyzer_t2 = PermafrostEmbeddingAnalyzer(embedding_data_t2)
-        
-        analyzer_t1.preprocess_data()
-        analyzer_t2.preprocess_data()
-        
-        stats_t1 = analyzer_t1.perform_clustering(n_clusters=6)
-        stats_t2 = analyzer_t2.perform_clustering(n_clusters=6)
-        
-        # Calculate change statistics
-        change_stats = {
-            'mean_distance': np.mean(distances),
-            'std_distance': np.std(distances),
-            'max_distance': np.max(distances),
-            'change_percentage': np.sum(change_mask) / len(distances) * 100,
-            'high_change_areas': np.sum(distances > np.percentile(distances, 90))
-        }
-        
-        return {
-            'distances': distances,
-            'change_mask': change_mask,
-            'change_stats': change_stats,
-            'clusters_t1': stats_t1,
-            'clusters_t2': stats_t2
-        }
     
     def generate_report(self):
         """

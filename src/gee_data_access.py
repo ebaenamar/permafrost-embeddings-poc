@@ -41,15 +41,13 @@ class GEEEmbeddingExtractor:
             else:
                 # Interactive authentication
                 try:
-                    ee.Initialize()
+                    ee.Initialize(project='august-key-466319-s5')
+                    self.authenticated = True
                     print("✓ GEE authenticated with existing credentials")
-                except:
-                    print("Authenticating with Google Earth Engine...")
-                    ee.Authenticate()
-                    ee.Initialize()
-                    print("✓ GEE authentication complete")
-            
-            self.authenticated = True
+                except Exception as e:
+                    print(f"❌ GEE authentication failed: {e}")
+                    print("Please run: earthengine authenticate")
+                    self.authenticated = False
             
         except Exception as e:
             print(f"❌ GEE authentication failed: {e}")
