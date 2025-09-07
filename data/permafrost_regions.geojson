@@ -1,0 +1,81 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Alaska North Slope",
+        "region_type": "continuous_permafrost",
+        "description": "Continuous permafrost zone in northern Alaska",
+        "priority": "high"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-156.0, 70.5],
+          [-140.0, 70.5],
+          [-140.0, 69.0],
+          [-156.0, 69.0],
+          [-156.0, 70.5]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Siberian Permafrost",
+        "region_type": "continuous_permafrost",
+        "description": "Large-scale continuous permafrost in Siberia",
+        "priority": "high"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [100.0, 72.0],
+          [140.0, 72.0],
+          [140.0, 68.0],
+          [100.0, 68.0],
+          [100.0, 72.0]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Canadian Arctic",
+        "region_type": "discontinuous_permafrost",
+        "description": "Discontinuous permafrost in Canadian Arctic",
+        "priority": "medium"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-120.0, 69.0],
+          [-100.0, 69.0],
+          [-100.0, 67.0],
+          [-120.0, 67.0],
+          [-120.0, 69.0]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Tibetan Plateau",
+        "region_type": "alpine_permafrost",
+        "description": "High-altitude permafrost on Tibetan Plateau",
+        "priority": "medium"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [88.0, 36.0],
+          [102.0, 36.0],
+          [102.0, 32.0],
+          [88.0, 32.0],
+          [88.0, 36.0]
+        ]]
+      }
+    }
+  ]
+}
